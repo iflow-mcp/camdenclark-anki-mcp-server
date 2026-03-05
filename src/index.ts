@@ -30,11 +30,21 @@ type AnkiRequestResult<T> = {
   result: T;
   error: string;
 };
+
+// Get AnkiConnect URL from environment variable or use default
+const ANKI_CONNECT_URL = process.env.ANKI_CONNECT_URL || "http://localhost:8765";
+const MOCK_MODE = process.env.MOCK_MODE === "true";
+
 /**
  * Make a request to the AnkiConnect API
  */
 async function ankiRequest<T>(action: string, params: any = {}): Promise<T> {
-  const response = await fetch("http://localhost:8765", {
+  if (MOCK_MODE) {
+    // Return mock data for testing purposes
+    return mockAnkiRequest<T>(action, params);
+  }
+
+  const response = await fetch(ANKI_CONNECT_URL, {
     method: "POST",
     body: JSON.stringify({
       action,
@@ -44,6 +54,32 @@ async function ankiRequest<T>(action: string, params: any = {}): Promise<T> {
   });
   const { result } = (await response.json()) as AnkiRequestResult<T>;
   return result;
+}
+
+/**
+ * Mock AnkiConnect API for testing purposes
+ */
+function mockAnkiRequest<T>(action: string, params: any): T {
+  switch (action) {
+    case "deckNamesAndIds":
+      return { "Default": 1, "Test Deck": 2 } as T;
+    case "modelNamesAndIds":
+      return { "Basic": 1, "Cloze": 2 } as T;
+    case "deckNames":
+      return ["Default", "Test Deck"] as T;
+    case "modelNames":
+      return ["Basic", "Cloze"] as T;
+    case "findModelsById":
+      return [{ modelName: "Basic", fields: ["Front", "Back"] }] as T;
+    case "findModelsByName":
+      return [{ modelName: "Basic", fields: ["Front", "Back"] }] as T;
+    case "addNote":
+      return 12345 as T;
+    case "addNotes":
+      return [12345, 12346] as T;
+    default:
+      throw new Error(`Unknown action: ${action}`);
+  }
 }
 
 type DeckNamesToIds = Record<string, number>;

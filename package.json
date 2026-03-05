@@ -1,11 +1,10 @@
 {
-  "name": "anki-mcp",
+  "name": "@iflow-mcp/camdenclark-anki-mcp-server",
   "version": "0.1.0",
   "description": "A server to integrate with Anki via the AnkiConnect   plugin ",
-  "private": true,
   "type": "module",
   "bin": {
-    "anki-mcp": "./build/index.js"
+    "iflow-mcp_camdenclark-anki-mcp-server": "./build/index.js"
   },
   "files": [
     "build"
